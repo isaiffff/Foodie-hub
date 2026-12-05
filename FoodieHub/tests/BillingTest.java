@@ -1,0 +1,5 @@
+import java.nio.file.*;
+public class BillingTest {
+ static void eq(double a,double b){if(Math.abs(a-b)>0.001)throw new AssertionError(a+" != "+b);}
+ public static void main(String[] args)throws Exception{ShoppingCart c=new ShoppingCart();FoodItem f=new FoodItem(1,"Test","Pizza",448,"");c.addItem(f,1);Customer p=new PremiumCustomer("Test","9876543210","Demo address");eq(Billing.total(c,p,"WELCOME10"),402.88);eq(Billing.total(c,p,"FOODIE50"),393.2);eq(Billing.total(c,p,"FREEDEL"),403.2);if(Billing.couponError("SAVE20",448)==null)throw new AssertionError();c.addItem(f,1);eq(Billing.delivery("",c.calculateSubtotal()),0);eq(Billing.couponDiscount("SAVE20",896,89.6),100);Order o=Order.create(c,p,"SAVE20","UPI",true);Path dir=Files.createTempDirectory("foodie-test");OrderStore store=new OrderStore(dir.resolve("orders.txt"));store.save(o);if(!store.load().get(0).receipt.equals(o.receipt))throw new AssertionError();c.clearCart();eq(Billing.total(c,p,""),0);System.out.println("Billing and order persistence tests passed");}
+}
